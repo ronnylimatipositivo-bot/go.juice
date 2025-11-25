@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>GO JUICE - NATURAL FOOD — Estoque & Vendas</title>
+
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+:root{
+  --bg:#f6f7fb;
+  --card:#fff;
+  --accent:#22c55e;
+  --muted:#6b7280;
+  --glass:rgba(255,255,255,0.8);
+  --brand-orange:#f97316;
+}
+*{box-sizing:border-box;font-family:Inter, system-ui, -apple-system,'Segoe UI',Roboto,Arial,Helvetica,sans-serif}
+html,body{
+  margin:0;
+  color:#0f172a;
+  min-height:100vh;
+  background:
+    linear-gradient(to bottom right, rgba(255,255,255,0.45), rgba(240,248,255,0.55)),
+    url('cropped-logo-com-borda-branca5x5.png');
+  background-repeat:no-repeat;
+  background-position:center center;
+  background-size:480px auto;
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+.app{display:grid;grid-template-columns:72px 1fr;min-height:100vh}
+.sidebar{background:var(--card);border-right:1px solid #eef2f7;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:2px 0 8px rgba(2,6,23,0.03)}
+.logo-btn{width:48px;height:48px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.logo-btn img{width:44px;height:44px;object-fit:contain}
+.icon-btn{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;border:1px solid transparent;cursor:pointer}
+.icon-btn svg{width:22px;height:22px}
+.icon-btn.active{background:linear-gradient(180deg,#ecfdf3,#bbf7d0);border-color:#bbf7d0;box-shadow:0 6px 18px rgba(34,197,94,0.12)}
+.top-left-save{position:fixed;left:16px;top:12px;z-index:1200}
+.save-svg{width:44px;height:44px;background:linear-gradient(180deg,#0ea75a,#22c55e);display:flex;align-items:center;justify-content:center;border-radius:10px;box-shadow:0 6px 18px rgba(34,197,94,0.18);cursor:pointer}
+.save-svg svg{height:22px;width:22px;fill:#fff}
+.container-main{padding:18px;max-width:1200px;margin:0 auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:64px;height:64px;border-radius:12px;box-shadow:0 8px 24px rgba(99,102,241,0.06)}
+.controls{display:flex;gap:8px;align-items:center}
+.card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(2,6,23,0.06)}
+.grid-two{display:grid;grid-template-columns:1fr 420px;gap:16px}
+@media(max-width:900px){.grid-two{grid-template-columns:1fr}}
+@media(max-width:600px){.app{grid-template-columns:1fr} .sidebar{flex-direction:row;align-items:center;justify-content:flex-start;padding:8px;gap:8px} .logo-btn{display:none}}
+.form-row{display:flex;gap:8px}
+.form-row > *{flex:1}
+.table{width:100%;border-collapse:collapse;font-size:14px}
+.table th,.table td{padding:8px;border-bottom:1px solid #f1f5f9;text-align:left}
+.small{font-size:13px;color:var(--muted)}
+.footer{margin-top:20px;text-align:center;color:var(--muted);font-size:13px}
+.right-panel{display:flex;flex-direction:column;gap:12px}
+.last-sales{max-height:320px;overflow:auto;padding-top:6px}
+#receiptModal{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:none;align-items:center;justify-content:center;padding:12px;z-index:1600}
+.modalCard{width:720px;max-width:96%;background:var(--card);border-radius:12px;padding:16px;position:relative}
+.receipt{font-family:monospace;font-size:13px;background:linear-gradient(180deg,#fff,#fbfdff);padding:14px;border-radius:8px;position:relative;overflow:hidden}
+.receipt .watermark{position:absolute;inset:0;opacity:0.06;background-repeat:no-repeat;background-position:center;background-size:420px;pointer-events:none}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:900px){.stats-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.stats-grid{grid-template-columns:1fr}}
+.stat{padding:12px;border-radius:10px;background:linear-gradient(180deg,#ffffff,#f8fffa);box-shadow:0 6px 18px rgba(2,6,23,0.04);min-height:72px}
+.chart{background:var(--card);padding:12px;border-radius:10px}
+.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#eef2ff;color:#2563eb;font-weight:700;font-size:13px}
+.data-small{font-size:12px;color:var(--muted)}
+.icon-btn, .save-svg { transition: transform 0.18s cubic-bezier(.2,.9,.3,1), box-shadow 0.18s ease; }
+.icon-btn:hover, .save-svg:hover { transform: scale(1.08); box-shadow: 0 10px 22px rgba(0,0,0,0.08); }
+.icon-btn:active, .save-svg:active { transform: scale(0.96); }
+.btn { border:0;padding:8px 12px;border-radius:10px;background:linear-gradient(180deg,var(--accent),#0ea75a);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(16,185,129,0.12); }
+.btn.ghost{background:transparent;color:var(--muted);box-shadow:none;border:1px solid #eef2f7}
+.muted{color:var(--muted)}
+input,select{padding:8px;border-radius:8px;border:1px solid #e6eef6;background:transparent}
+.row-space{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.product-card{display:flex;gap:12px;align-items:center}
+.product-thumb{width:48px;height:48px;border-radius:8px;object-fit:cover;border:1px solid #f1f5f9}
+.actions{display:flex;gap:8px}
+.trash-btn{background:transparent;border:0;padding:6px;border-radius:8px;cursor:pointer;transition:transform .12s ease;color:#ef4444}
+.trash-btn:hover{transform:scale(1.18)}
+.edit-btn{background:transparent;border:0;padding:6px;border-radius:8px;cursor:pointer;transition:transform .12s ease;color:#f59e0b}
+.animated-icon{display:inline-block;transform-origin:center center;transition:transform .22s cubic-bezier(.2,.9,.3,1)}
+.animated-icon:hover{transform:translateY(-6px) rotate(-6deg) scale(1.08)}
+.empty{padding:18px;text-align:center;color:var(--muted);background:linear-gradient(180deg,#fff,#fbfdff);border-radius:8px;border:1px dashed #eef2f7}
+.table td .delete-sale{cursor:pointer;color:#ef4444;font-weight:700;transition:transform .12s ease}
+.table td .delete-sale:hover{transform:scale(1.25)}
+.count-badge{display:inline-block;padding:4px 8px;border-radius:999px;background:#f1f5f9;color:#0f172a;font-weight:600;font-size:12px}
+/* stats bar */
+.bar-wrap{height:10px;background:#f1f5f9;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,#22c55e,#16a34a);border-radius:999px}
+footer.company{margin-top:18px;padding:14px 18px;background:linear-gradient(180deg,#fff,#fbfdff);border-radius:10px;border-top:1px solid #eef2f7;text-align:center;color:var(--muted);font-size:13px}
+.filter-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.canvas-wrap{background:var(--card);padding:12px;border-radius:10px}
+/* Aparência mais opaca dos elementos frontais (inclusive gráfico) */
+.card,
+.sidebar,
+.topbar,
+footer.company,
+.canvas-wrap,
+.chart {
+  background: rgba(255, 255, 255, 0.65); /* opaco */
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.container-main {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+</style>
+</head>
+<body>
+<script type="module">
+import { auth } from "./auth.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+
+
+onAuthStateChanged(auth, user => {
+if (!user) window.location.href = "login.html";
+});
+
+
+window.logout = function(){
+signOut(auth).then(()=> window.location.href = "login.html");
+};
+</script>
+
+
+<!-- Adicione um botão de logout em qualquer lugar -->
+<button onclick="logout()" style="position:fixed;top:10px;right:10px;padding:10px;border-radius:8px;background:#ef4444;color:#fff;border:none;cursor:pointer">Sair</button>
+  <div class="top-left-save">
+    <div id="backupBtn" class="save-svg" title="Salvar backup (baixar dados JSON)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14a1 1 0 0 0 1-1v-6h-2v5H6v-5H4v6a1 1 0 0 0 1 1zM11 5v6.586L8.707 9.293 7.293 10.707 12 15.414l4.707-4.707-1.414-1.414L13 11.586V5h-2z"/></svg>
+    </div>
+  </div>
+
+  <div class="app" id="app">
+    <aside class="sidebar" aria-hidden="false" title="Menu">
+      <div class="logo-btn card"><img src="cropped-logo-com-borda-branca5x5.png" alt="GoJuice"></div>
+
+      <button class="icon-btn active" title="Dashboard" id="btnDashboard">
+  <span class="animated-icon">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="2" y="6" width="20" height="12" rx="2" />
+  <circle cx="12" cy="12" r="2" />
+  <path d="M6 12h.01M18 12h.01" />
+</svg>
+
+      <button class="icon-btn" title="Vendas & Estatísticas" id="btnSalesPanel" aria-pressed="false">
+        <span class="animated-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M3 3v18h18" />
+  <path d="M19 9l-5 5-4-4-3 3" />
+</svg>
+
+
+      <div style="flex:1"></div>
+      <div class="sidebar-label"></div>
+    </aside>
+
+    <main style="padding:18px">
+      <div class="container-main" id="mainContent">
+        <div class="topbar">
+          <div class="brand">
+            <img src="cropped-logo-com-borda-branca5x5.png" alt="GoJuice logo">
+            <div>
+              <div style="font-weight:900;font-size:18px">GO JUICE - NATURAL FOOD</div>
+              <div class="small">Estoque & Vendas de Produtos Naturais</div>
+            </div>
+          </div>
+          <div class="controls">
+            <button id="addProductBtn" class="btn">+ Novo produto</button>
+            <button id="addSaleBtn" class="btn ghost">+ Nova venda</button>
+          </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="grid-two" id="dashboardView">
+          <section>
+            <div class="card">
+		<div class="row-space" style="margin-bottom:12px">
+  			<div style="font-weight:700">Produtos</div>
+  			<div class="small muted"><span id="productsCount">0</span> cadastrados</div>
+  			<button id="toggleProductsBtn" class="btn ghost small" style="margin-left:auto;font-size:12px;padding:4px 8px;">▼ Esconder</button>
+		</div>
+		<div id="productsList"></div>
+            </div>
+
+            <div style="height:16px"></div>
+
+            <div class="card">
+              <div class="row-space" style="margin-bottom:8px">
+                <div style="font-weight:700">Vendas recentes</div>
+                <div><span id="salesCount" class="count-badge">0</span></div>
+              </div>
+              <div class="last-sales" id="salesList"></div>
+            </div>
+          </section>
+
+          <aside class="right-panel">
+            <div class="card stats-grid">
+              <div class="stat">
+                <div class="small">Total de produtos</div>
+                <div style="font-weight:800;font-size:20px" id="statProducts">0</div>
+              </div>
+              <div class="stat">
+                <div class="small">Vendas (count)</div>
+                <div style="font-weight:800;font-size:20px" id="statSales">0</div>
+              </div>
+              <div class="stat">
+                <div class="small">Receita</div>
+                <div style="font-weight:800;font-size:20px" id="statRevenue">R$ 0,00</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="font-weight:700;margin-bottom:8px">Ações rápidas</div>
+              <div style="display:flex;gap:8px">
+                <button id="exportBtn" class="btn ghost">Exportar JSON</button>
+                <button id="clearAllBtn" class="btn ghost" title="Apaga tudo (produtos + vendas)">Limpar tudo</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div style="font-weight:700">Informações</div>
+              <div class="small muted" style="margin-top:8px">
+                Use o botão + Nova venda para registrar vendas apenas de produtos cadastrados.
+              </div>
+            </div>
+
+          </aside>
+        </div>
+
+        <!-- SALES & STATS PANEL -->
+        <div id="salesPanel" style="display:none">
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+            <button id="backToDashboard" class="btn ghost">← Voltar</button>
+            <div style="font-weight:800;font-size:18px">Painel de Vendas & Estatísticas</div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 360px;gap:12px">
+            <div>
+              <div class="card" style="margin-bottom:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <div style="font-weight:700">Gráfico de Vendas & Faturamento</div>
+                  <div class="filter-row">
+			<label class="small">Forma:
+ 			 <select id="paymentFilter">
+  			  <option value="all">Todos</option>
+  			  <option value="Pix">Pix</option>
+ 			   <option value="Dinheiro">Dinheiro</option>
+ 			   <option value="Cartão">Cartão</option>
+ 			 </select>
+			</label>
+			<label class="small">Período:
+                      <select id="chartPeriod">
+                        <option value="24">Últimas 24h</option>
+                        <option value="7" selected>Últimos 7 dias</option>
+                        <option value="30">Últimos 30 dias</option>
+                        <option value="month">Mensal</option>
+                      </select>
+                    </label>
+                    <button id="refreshChart" class="btn ghost">Atualizar</button>
+                  </div>
+                </div>
+                <div class="canvas-wrap">
+                  <canvas id="salesChart" height="220"></canvas>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="font-weight:700;margin-bottom:8px">Vendas (detalhado)</div>
+                <div id="panelSalesList" style="max-height:420px;overflow:auto"></div>
+              </div>
+            </div>
+
+            <aside>
+              <div class="card" style="margin-bottom:12px">
+                <div style="font-weight:700;margin-bottom:8px">Resumo (período selecionado)</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                  <div class="stat"><div class="small">Receita</div><div id="panelRevenue" style="font-weight:800">R$ 0,00</div></div>
+                  <div class="stat"><div class="small">Vendas</div><div id="panelCount" style="font-weight:800">0</div></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div style="font-weight:700;margin-bottom:8px">Exportar / Backup</div>
+                <div style="display:flex;gap:8px">
+                  <button id="exportSalesBtn" class="btn ghost">Exportar vendas</button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <footer class="company">
+          Empresa: Go Juice • CNPJ: 55.321.057/0001-84 • Endereço: Rua Nelson Taborda Lacerda, 111 W, Centro - Juara - MT • Telefone: (66) 99629-3653
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- generic modal -->
+  <div id="modal" style="display:none;position:fixed;inset:0;background:rgba(2,6,23,0.5);align-items:center;justify-content:center;padding:12px;z-index:1400">
+    <div class="modalCard card" role="dialog" aria-modal="true">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div id="modalTitle" style="font-weight:800">Novo item</div>
+        <button id="closeModal" class="btn ghost">Fechar</button>
+      </div>
+      <form id="modalForm">
+        <div id="modalBody"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+          <button type="button" id="cancelModal" class="btn ghost">Cancelar</button>
+          <button type="submit" class="btn" id="modalSaveBtn">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Receipt modal -->
+  <div id="receiptModal" style="display:none;">
+    <div class="modalCard">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="display:flex;gap:12px;align-items:center">
+          <img src="cropped-logo-com-borda-branca5x5.png" alt="logo" style="width:56px;height:56px;border-radius:8px;object-fit:contain">
+          <div style="font-weight:800">GO JUICE - NATURAL FOOD</div>
+        </div>
+        <div>
+          <button id="printReceipt" class="btn ghost">Imprimir</button>
+          <button id="closeReceipt" class="btn">Fechar</button>
+        </div>
+      </div>
+      <div id="receiptContent" class="receipt">
+        <div class="watermark" id="receiptWatermark" style="background-image:url('cropped-logo-com-borda-branca5x5.png');"></div>
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+
+<script>
+/* STORAGE & COMPANY */
+const STORAGE_KEY = 'gojuice_vfinal_v2';
+const COMPANY = {
+  name: 'Go Juice',
+  title: 'GO JUICE',
+  cnpj: '55.321.057/0001-84',
+  address: 'Rua Nelson Taborda Lacerda, 111 W, Centro - Juara - MT',
+  phone: '(66) 99629-3653'
+};
+
+/* state */
+let state = { products: [], sales: [] };
+
+/* helpers */
+function uid(pref='id'){ return pref + '_' + Math.random().toString(36).slice(2,9); }
+function formatMoney(v){ v = Number(v)||0; return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function loadState(){ try{ const raw = localStorage.getItem(STORAGE_KEY); if(raw) state = JSON.parse(raw); if(!state.products) state.products = []; if(!state.sales) state.sales = []; }catch(e){ console.error(e); state = { products:[], sales:[] }; } }
+
+/* sample seed */
+function seedIfEmpty(){
+  if(state.products.length===0 && state.sales.length===0){
+    state.products = [
+      { id: uid('p'), name:'Suco Natural - Laranja', price:6.50, qty:20, thumb:'' },
+      { id: uid('p'), name:'Açaí 300ml', price:12.00, qty:10, thumb:'' },
+      { id: uid('p'), name:'Mix de Sucos - Family', price:18.00, qty:5, thumb:'' }
+    ];
+    state.sales = [];
+    saveState();
+  }
+}
+
+/* UI refs */
+const productsCountEl = document.getElementById('productsCount');
+const productsListEl = document.getElementById('productsList');
+const salesListEl = document.getElementById('salesList');
+const statProducts = document.getElementById('statProducts');
+const statSales = document.getElementById('statSales');
+const statRevenue = document.getElementById('statRevenue');
+const salesCount = document.getElementById('salesCount');
+
+const dashboardView = document.getElementById('dashboardView');
+const salesPanel = document.getElementById('salesPanel');
+
+const panelRevenue = document.getElementById('panelRevenue');
+const panelCount = document.getElementById('panelCount');
+const panelSalesList = document.getElementById('panelSalesList');
+const panelSalesListContainer = panelSalesList;
+
+const chartCanvas = document.getElementById('salesChart');
+let salesChart = null;
+
+/* Modal & receipt */
+const modal = document.getElementById('modal');
+const modalForm = document.getElementById('modalForm');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+
+const receiptModal = document.getElementById('receiptModal');
+const receiptContent = document.getElementById('receiptContent');
+const receiptWatermark = document.getElementById('receiptWatermark');
+
+/* load & init */
+loadState();
+seedIfEmpty();
+render();
+initChart();
+updateChart(); // initial
+
+/* RENDER functions */
+function render(){
+  // products
+  productsCountEl.textContent = state.products.length;
+  statProducts.textContent = state.products.length;
+  if(state.products.length === 0){
+    productsListEl.innerHTML = '<div class="empty">Nenhum produto cadastrado.</div>';
+  } else {
+    let html = '<table class="table"><thead><tr><th>Produto</th><th>Preço</th><th>Qtd</th><th style="width:140px">Ações</th></tr></thead><tbody>';
+    for(const p of state.products){
+      const thumb = p.thumb ? `<img class="product-thumb" src="${escapeHtml(p.thumb)}" alt="">` : `<div class="product-thumb" style="display:flex;align-items:center;justify-content:center;background:#fff;color:var(--muted);font-weight:700">${escapeHtml((p.name||'P').charAt(0))}</div>`;
+      html += `<tr data-id="${p.id}">
+        <td><div class="product-card">${thumb}<div style="margin-left:8px"><div style="font-weight:700">${escapeHtml(p.name)}</div><div class="small muted">${p.id}</div></div></div></td>
+        <td>${formatMoney(p.price)}</td>
+        <td>${p.qty}</td>
+        <td>
+          <div class="actions">
+            <button class="edit-btn" data-action="edit" title="Editar">✎</button>
+            <button class="trash-btn" data-action="delete" title="Excluir produto">🗑</button>
+          </div>
+        </td>
+      </tr>`;
+    }
+    html += '</tbody></table>';
+    productsListEl.innerHTML = html;
+  }
+
+  // sales recent
+  salesCount.textContent = state.sales.length;
+  statSales.textContent = state.sales.length;
+  const revenue = state.sales.reduce((s,x)=> s + (Number(x.total)||0), 0);
+  statRevenue.textContent = formatMoney(revenue);
+
+  if(state.sales.length === 0){
+    salesListEl.innerHTML = '<div class="empty">Nenhuma venda registrada.</div>';
+  } else {
+    // show compact but with details in description
+    let html = '<table class="table"><thead><tr><th>Quando</th><th>Descrição</th><th>Valor</th><th>Ações</th></tr></thead><tbody>';
+    for(const s of state.sales.slice().reverse()){
+      const date = new Date(s.date||Date.now()).toLocaleString();
+      // description: number of items + first two item lines + payment method
+      const itemCount = (s.items || []).reduce((a,b)=>a + (Number(b.qty)||0), 0);
+      let lines = (s.items || []).slice(0,2).map(it => `- ${escapeHtml(it.name)} (${it.qty}x) — ${formatMoney(it.unitPrice)}`).join('<br>');
+      if((s.items || []).length > 2) lines += '<br>...';
+      const desc = `<div style="font-weight:700">${itemCount} item(s)</div><div class="small muted">${lines}</div><div class="small" style="margin-top:6px"><strong>Forma:</strong> ${escapeHtml(s.paymentMethod||'--')}</div>`;
+      html += `<tr data-id="${s.id}">
+        <td class="small">${date}</td>
+        <td>${desc}</td>
+        <td>${formatMoney(s.total)}</td>
+        <td>
+          <div class="actions">
+            <button class="btn ghost" data-action="receipt" title="Emitir recibo" data-id="${s.id}">🧾</button>
+            <button class="trash-btn" data-action="deleteSale" title="Excluir venda" data-id="${s.id}">✖</button>
+          </div>
+        </td>
+      </tr>`;
+    }
+    html += '</tbody></table>';
+    salesListEl.innerHTML = html;
+  }
+}
+
+/* utility */
+function escapeHtml(s){ if(s===null||s===undefined) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+function findProductName(id){ const p = state.products.find(x=>x.id===id); return p ? p.name : 'Produto removido'; }
+
+/* delegation: product list actions */
+productsListEl.addEventListener('click', (ev) => {
+  const tr = ev.target.closest('tr'); if(!tr) return;
+  const id = tr.dataset.id; const action = ev.target.dataset.action;
+  if(action === 'delete'){
+    if(!confirm('Excluir produto? Essa ação removerá o produto definitivamente.')) return;
+    // remove product
+    state.products = state.products.filter(p=>p.id!==id);
+    saveState(); render(); updateChart();
+  } else if(action === 'edit'){
+    const p = state.products.find(x=>x.id===id);
+    if(!p) return alert('Produto não encontrado');
+    openProductModal('Editar produto', p, (data)=>{
+      p.name = data.name; p.price = Number(data.price)||0; p.qty = Number(data.qty)||0; p.thumb = data.thumb||'';
+      saveState(); render(); updateChart();
+    });
+  }
+});
+
+/* delegation: sales list actions (receipt + delete) */
+salesListEl.addEventListener('click', (ev)=>{
+  const action = ev.target.dataset.action;
+  const id = ev.target.dataset.id || ev.target.closest('button')?.dataset?.id;
+  if(!action) return;
+  if(action === 'receipt'){
+    const sale = state.sales.find(s=>s.id===id);
+    if(sale) showReceipt(sale);
+  } else if(action === 'deleteSale'){
+    if(!confirm('Excluir venda? Esta ação removerá a venda definitivamente.')) return;
+    state.sales = state.sales.filter(s=>s.id!==id);
+    saveState(); render(); updateChart();
+  }
+});
+
+/* open product modal */
+function openProductModal(title, initial={}, onSave){
+  modalTitle.textContent = title;
+  modal.style.display = 'flex';
+  modalBody.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr auto;gap:12px;align-items: end">
+      <input name="name" placeholder="Nome do produto" required value="${escapeHtml(initial.name||'')}">
+      <input name="qty" placeholder="Quantidade" type="number" min="0" value="${initial.qty!=null?initial.qty:1}" required>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+      <input name="price" placeholder="Preço (R$)" required value="${initial.price!=null?initial.price:''}">
+      <input name="thumb" placeholder="URL da imagem (opcional)" value="${escapeHtml(initial.thumb||'')}">
+    </div>
+  `;
+  modalForm.onsubmit = function(e){
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(modalForm).entries());
+    const data = { name: f.name.trim(), price: parseFloat(f.price)||0, qty: parseInt(f.qty)||0, thumb: f.thumb.trim() };
+    onSave && onSave(data);
+    closeModal();
+  };
+  document.getElementById('cancelModal').onclick = closeModal;
+  document.getElementById('closeModal').onclick = closeModal;
+}
+function closeModal(){ modal.style.display = 'none'; modalBody.innerHTML = ''; modalForm.onsubmit = null; }
+
+/* sale modal - MULTI-ITEM sales */
+function openSaleModal(){
+  modalTitle.textContent = 'Registrar venda (apenas produtos cadastrados)';
+  modal.style.display = 'flex';
+
+  // prepare product options
+  const options = state.products.map(p => `<option value="${p.id}" data-price="${p.price}" data-qty="${p.qty}">${escapeHtml(p.name)} — ${formatMoney(p.price)} (estoque: ${p.qty})</option>`).join('');
+  modalBody.innerHTML = `
+    <div style="display:grid-template-columns:1fr 120px;gap:8px;gap:12px;align-items: end">
+      <label class="small">Produto:
+        <select id="saleProduct">
+          <option value="">-- selecione --</option>
+          ${options}
+        </select>
+      </label>
+      <label class="small">Quantidade:
+        <input id="saleQty" type="number" min="1" value="1" />
+      </label>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+      <input id="salePrice" placeholder="Preço unitário (R$)" readonly>
+      <input id="totalPrice" placeholder="Total (R$)" readonly>
+      <button type="button" id="addItemBtn" class="btn ghost">Adicionar item</button>
+    </div>
+
+    <div style="margin-top:10px">
+      <div style="font-weight:700">Itens adicionados</div>
+      <div id="currentItems" style="margin-top:8px" class="small muted">Nenhum item adicionado.</div>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+      <label class="small">Forma de pagamento:
+        <select name="paymentMethod" id="paymentMethod" required>
+          <option value="Pix">Pix</option>
+          <option value="Dinheiro">Dinheiro</option>
+          <option value="Cartão">Cartão</option>
+        </select>
+      </label>
+      <div style="margin-left:auto;font-weight:800" id="grandTotal">Total: R$ 0,00</div>
+    </div>
+
+    <div style="margin-top:8px" class="small muted">
+      Ao salvar, o estoque será reduzido automaticamente. (Configurado para permitir vendas mesmo com estoque zerado.)
+    </div>
+  `;
+
+  const saleProduct = modalForm.querySelector('#saleProduct');
+  const saleQty = modalForm.querySelector('#saleQty');
+  const salePrice = modalForm.querySelector('#salePrice');
+  const totalPrice = modalForm.querySelector('#totalPrice');
+  const addItemBtn = modalForm.querySelector('#addItemBtn');
+  const currentItemsEl = modalForm.querySelector('#currentItems');
+  const grandTotalEl = modalForm.querySelector('#grandTotal');
+
+  // temp cart for this new sale
+  let currentItems = [];
+
+  function refreshItemsUI(){
+    if(currentItems.length === 0){
+      currentItemsEl.innerHTML = '<div class="empty">Nenhum item adicionado.</div>';
+      grandTotalEl.textContent = 'Total: ' + formatMoney(0);
+      return;
+    }
+    const rows = currentItems.map((it, idx) => {
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px;border-radius:8px;background:#fff;margin-bottom:6px">
+        <div>
+          <div style="font-weight:700">${escapeHtml(it.name)}</div>
+          <div class="small muted">${it.qty} x ${formatMoney(it.unitPrice)} — ${formatMoney(it.total)}</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <button data-idx="${idx}" class="btn ghost small remove-item" type="button">Remover</button>
+        </div>
+      </div>`;
+    }).join('');
+    currentItemsEl.innerHTML = rows;
+    const g = currentItems.reduce((a,b)=>a + (Number(b.total)||0), 0);
+    grandTotalEl.textContent = 'Total: ' + formatMoney(g);
+    // attach remove handlers
+    Array.from(currentItemsEl.querySelectorAll('.remove-item')).forEach(btn=>{
+      btn.onclick = (e)=>{
+        const idx = Number(btn.dataset.idx);
+        currentItems.splice(idx,1);
+        refreshItemsUI();
+      };
+    });
+  }
+
+  saleProduct.onchange = ()=>{
+    const sel = saleProduct.selectedOptions[0];
+    if(!sel || !sel.value){ salePrice.value=''; totalPrice.value=''; return; }
+    salePrice.value = sel.dataset.price || '';
+    saleQty.max = sel.dataset.qty || '';
+    totalPrice.value = (Number(salePrice.value||0) * Number(saleQty.value||1)).toFixed(2);
+  };
+  saleQty.oninput = ()=>{
+    const sel = saleProduct.selectedOptions[0];
+    if(sel && sel.dataset.qty){
+      const max = parseInt(sel.dataset.qty)||0;
+      if(Number(saleQty.value) > max) saleQty.value = max;
+      if(Number(saleQty.value) < 1) saleQty.value = 1;
+    }
+    totalPrice.value = (Number(salePrice.value||0) * Number(saleQty.value||1)).toFixed(2);
+  };
+
+  addItemBtn.onclick = ()=>{
+    const pid = saleProduct.value;
+    if(!pid) return alert('Selecione um produto.');
+    const product = state.products.find(p=>p.id===pid);
+    if(!product) return alert('Produto não encontrado.');
+    const qty = parseInt(saleQty.value) || 1;
+    const unitPrice = Number(salePrice.value) || product.price || 0;
+    const total = Number((unitPrice * qty).toFixed(2));
+    // allow adding regardless of stock (user chose permitir vender mesmo zerado)
+    currentItems.push({ productId: pid, name: product.name, unitPrice, qty, total });
+    // reset selectors for convenience
+    saleProduct.selectedIndex = 0;
+    saleQty.value = 1;
+    salePrice.value = '';
+    totalPrice.value = '';
+    refreshItemsUI();
+  };
+
+  // submit => create sale with items, decrement stock (allow negative)
+   modalForm.onsubmit = function(e){
+    e.preventDefault();
+
+    const form = new FormData(modalForm);
+    const paymentMethod = form.get('paymentMethod') || 'Pix';
+
+    // Se não tiver itens, confirma e cria venda vazia
+    if(currentItems.length === 0){
+        if(!confirm('Confirmar venda sem itens?')) return;
+
+        const saleEmpty = {
+            id: uid('s'),
+            items: [],
+            paymentMethod,
+            total: 0,
+            qty: 0,
+            date: new Date().toISOString()
+        };
+
+        state.sales.push(saleEmpty);
+        saveState();
+        render();
+        updateChart();
+        showReceipt(saleEmpty);
+        closeModal();
+        return;
+    }
+
+    // Venda normal com itens
+    const total = currentItems.reduce((a,b)=>a + (Number(b.total)||0), 0);
+    const qtySum = currentItems.reduce((a,b)=>a + (Number(b.qty)||0), 0);
+
+    const sale = {
+        id: uid('s'),
+        items: currentItems.map(it => ({ ...it })),
+        paymentMethod,
+        total: Number(total.toFixed(2)),
+        qty: qtySum,
+        date: new Date().toISOString()
+    };
+
+    // Permite estoque negativo
+    for(const it of currentItems){
+        const prod = state.products.find(p=>p.id===it.productId);
+        if(prod) prod.qty = (Number(prod.qty)||0) - Number(it.qty||0);
+    }
+
+    state.sales.push(sale);
+    saveState();
+    render();
+    updateChart();
+    showReceipt(sale);
+    closeModal();
+};
+
+  document.getElementById('cancelModal').onclick = closeModal;
+  document.getElementById('closeModal').onclick = closeModal;
+}
+
+/* receipt display */
+function showReceipt(sale){
+  // sale.items is an array
+  const itemsHtml = (sale.items || []).map(it => `<div style="display:flex;justify-content:space-between"><div>${escapeHtml(it.name)} (${it.qty} x ${formatMoney(it.unitPrice)})</div><div>${formatMoney(it.total)}</div></div>`).join('');
+  const itemCount = (sale.items || []).reduce((a,b)=>a + (Number(b.qty)||0), 0);
+  receiptContent.innerHTML = `
+    <div class="watermark" style="background-image:url('cropped-logo-com-borda-branca5x5.png');"></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+      <div style="display:flex;gap:12px;align-items:center">
+        <img src="cropped-logo-com-borda-branca5x5.png" alt="logo" style="width:72px;height:72px;border-radius:8px;object-fit:contain">
+        <div>
+          <div style="font-weight:800">${escapeHtml(COMPANY.title)}</div>
+          <div class="small muted">${escapeHtml(COMPANY.address)}</div>
+          <div class="small muted">Tel: ${escapeHtml(COMPANY.phone)}</div>
+        </div>
+      </div>
+      <div style="text-align:right;font-size:12px" class="small muted">
+        <div><strong>Recibo:</strong> ${escapeHtml(sale.id)}</div>
+        <div><strong>Data:</strong> ${new Date(sale.date).toLocaleString()}</div>
+      </div>
+    </div>
+
+    <div style="border-top:1px dashed #eee;padding-top:8px;margin-top:8px">
+      <div style="font-weight:700;margin-bottom:6px">${itemCount} item(s)</div>
+      ${itemsHtml}
+      <div style="border-top:1px dashed #eee;padding-top:8px;margin-top:8px">
+        <div><strong>Forma:</strong> ${escapeHtml(sale.paymentMethod||'--')}</div>
+        <div><strong>Total:</strong> ${formatMoney(sale.total)}</div>
+      </div>
+    </div>
+
+    <div style="border-top:1px dashed #eee;padding-top:8px;margin-top:8px;font-size:12px">
+      <div><strong>Empresa:</strong> ${escapeHtml(COMPANY.name)}</div>
+      <div><strong>CNPJ:</strong> ${escapeHtml(COMPANY.cnpj)}</div>
+      <div><strong>Endereço:</strong> ${escapeHtml(COMPANY.address)}</div>
+      <div><strong>Telefone:</strong> ${escapeHtml(COMPANY.phone)}</div>
+    </div>
+
+    <div style="margin-top:10px;text-align:center" class="small muted">Obrigado pela preferência!</div>
+  `;
+  receiptModal.style.display = 'flex';
+}
+
+/* print/close receipt */
+document.getElementById('printReceipt').onclick = () => {
+  const w = window.open('', '_blank', 'width=400,height=600');
+
+  w.document.write(`
+    <html>
+    <head>
+      <title>Recibo</title>
+      <style>
+        @media print {
+          @page {
+            size: 80mm auto;
+            margin: 0;
+          }
+          body {
+            width: 80mm;
+            margin: 0;
+            padding: 0;
+            font-family: monospace;
+            font-size: 11px;
+            line-height: 1.2;
+          }
+          .receipt {
+            padding: 6px;
+            width: 100%;
+            box-sizing: border-box;
+          }
+        }
+      </style>
+    </head>
+    <body>
+      <div class="receipt">
+        ${receiptContent.innerHTML}
+      </div>
+      <script>
+        window.onload = function(){
+          window.print();
+          window.onafterprint = function(){
+            window.close();
+          };
+        };
+      <\/script>
+    </body>
+    </html>
+  `);
+
+  w.document.close();
+};
+
+// botão fechar funcionando sempre
+document.getElementById('closeReceipt').onclick = () => {
+  receiptModal.style.display = 'none';
+};
+
+
+
+
+/* buttons */
+document.getElementById('addProductBtn').onclick = ()=>{
+  openProductModal('Novo produto', {name:'',price:'',qty:1,thumb:''}, (data)=>{
+    const p = { id: uid('p'), name: data.name||'Produto', price: Number(data.price)||0, qty: Number(data.qty)||0, thumb: data.thumb||'' };
+    state.products.push(p); saveState(); render(); updateChart();
+  });
+};
+document.getElementById('addSaleBtn').onclick = ()=> openSaleModal();
+
+document.getElementById('exportBtn').onclick = ()=> downloadJSON(state, 'gojuice-data.json');
+document.getElementById('exportSalesBtn').onclick = ()=> downloadJSON({ sales: state.sales }, 'gojuice-sales.json');
+document.getElementById('clearAllBtn').onclick = ()=>{
+  if(!confirm('Apagar TODOS os produtos e vendas? Esta ação não pode ser desfeita.')) return;
+  state.products = []; state.sales = []; saveState(); render(); updateChart();
+};
+document.getElementById('backupBtn').onclick = ()=> downloadJSON(state, 'gojuice-backup-' + new Date().toISOString().slice(0,19).replace(/:/g,'-') + '.json');
+
+function downloadJSON(obj, filename){
+  const blob = new Blob([JSON.stringify(obj, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename||'data.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+
+/* sales panel toggles */
+document.getElementById('btnSalesPanel').onclick = ()=>{
+  dashboardView.style.display = 'none';
+  salesPanel.style.display = 'block';
+  document.getElementById('btnSalesPanel').classList.add('active');
+  document.getElementById('btnDashboard').classList.remove('active');
+  updateChart();
+};
+document.getElementById('btnDashboard').onclick = ()=>{
+  dashboardView.style.display = 'block';
+  salesPanel.style.display = 'none';
+  document.getElementById('btnDashboard').classList.add('active');
+  document.getElementById('btnSalesPanel').classList.remove('active');
+};
+document.getElementById('backToDashboard').onclick = ()=> document.getElementById('btnDashboard').click();
+
+/* Chart.js setup */
+function initChart(){
+  const ctx = chartCanvas.getContext('2d');
+  salesChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: [], datasets: [
+        { type: 'bar', label: 'Vendas (unidades)', data: [], backgroundColor: 'rgba(34,197,94,0.85)', yAxisID:'y' },
+        { type: 'line', label: 'Faturamento (R$)', data: [], borderColor: 'rgba(249,115,22,0.95)', backgroundColor: 'rgba(249,115,22,0.15)', tension:0.25, yAxisID:'y1' }
+      ]
+    },
+    options: {
+      responsive:true,
+      interaction:{mode:'index',intersect:false},
+      stacked:false,
+      scales:{
+        y: { type:'linear', position:'left', title:{display:true,text:'Vendas (unidades)'}, beginAtZero:true },
+        y1: { type:'linear', position:'right', title:{display:true,text:'Faturamento (R$)'}, beginAtZero:true, grid:{drawOnChartArea:false},
+          ticks:{callback: v => formatMoney(v)}
+        },
+        x: { title:{display:true,text:'Período'} }
+      },
+      plugins:{
+        tooltip:{callbacks:{label: function(ctx){ const label = ctx.dataset.label||''; if(ctx.dataset.type==='line' || ctx.dataset.label.includes('Faturamento')) return label + ': ' + formatMoney(ctx.parsed.y); return label + ': ' + ctx.parsed.y; }}},
+        legend:{position:'top'}
+      }
+    }
+  });
+}
+
+/* update chart using selected period */
+function updateChart(){
+  // get period
+  const period = document.getElementById('chartPeriod')?.value || '7';
+  const paymentFilter = document.getElementById('paymentFilter')?.value || 'all';
+  // compute buckets and labels depending on period:
+  const now = new Date();
+  let labels = [], bucketsCount = [], bucketsRevenue = [], bucketKeys = [];
+
+  if(period === '24'){
+    for(let i=23;i>=0;i--){
+      const d = new Date(now.getTime() - i*3600*1000);
+      const key = d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+' '+d.getHours();
+      labels.push((d.getHours()<10? '0':'')+d.getHours()+':00');
+      bucketKeys.push(key);
+    }
+  } else if(period === '7' || period === '30'){
+    const days = period === '7' ? 7 : 30;
+    for(let i=days-1;i>=0;i--){
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const key = d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+      labels.push(`${('0'+d.getDate()).slice(-2)}/${('0'+(d.getMonth()+1)).slice(-2)}`);
+      bucketKeys.push(key);
+    }
+  } else if(period === 'month'){
+    for(let m=0;m<12;m++){
+      const d = new Date(now.getFullYear(), m, 1);
+      labels.push(d.toLocaleString('pt-BR', { month:'short' }));
+      bucketKeys.push(now.getFullYear() + '-' + (m+1));
+    }
+  }
+
+  // initialize buckets
+  bucketsCount = new Array(bucketKeys.length).fill(0);
+  bucketsRevenue = new Array(bucketKeys.length).fill(0);
+
+  // aggregate sales into buckets (sum of quantities per sale)
+  for(const s of state.sales){
+    if(paymentFilter !== 'all' && s.paymentMethod !== paymentFilter) continue;
+    const d = new Date(s.date);
+    let key;
+    if(period === '24'){
+      key = d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+' '+d.getHours();
+    } else if(period === '7' || period === '30'){
+      key = d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+    } else if(period === 'month'){
+      key = d.getFullYear()+'-'+(d.getMonth()+1);
+    }
+    const idx = bucketKeys.indexOf(key);
+    if(idx >= 0){
+      const qtyInSale = (s.items || []).reduce((a,b)=>a + (Number(b.qty)||0), 0);
+      const revenueInSale = Number(s.total||0);
+      bucketsCount[idx] += qtyInSale;
+      bucketsRevenue[idx] += revenueInSale;
+    }
+  }
+
+  // update chart data
+  salesChart.data.labels = labels;
+  salesChart.data.datasets[0].data = bucketsCount;
+  salesChart.data.datasets[1].data = bucketsRevenue;
+  salesChart.update();
+
+  // update summary numbers for the period
+  const totalRevenue = bucketsRevenue.reduce((a,b)=>a+b,0);
+  const totalCount = bucketsCount.reduce((a,b)=>a+b,0);
+  panelRevenue.textContent = formatMoney(totalRevenue);
+  panelCount.textContent = totalCount;
+  // sales list for panel (filtered)
+  renderPanelSales(period, bucketKeys);
+}
+
+/* render sales list in panel (filtered by period) */
+function renderPanelSales(period, bucketKeys){
+  const paymentFilter = document.getElementById('paymentFilter')?.value || 'all';
+  let filtered = [];
+  const now = new Date();
+
+  if(period === '24'){
+    const cutoff = new Date(now.getTime() - 24*3600*1000);
+    filtered = state.sales.filter(s => {
+      if(new Date(s.date) < cutoff) return false;
+      if(paymentFilter !== 'all' && s.paymentMethod !== paymentFilter) return false;
+      return true;
+    });
+  } 
+  else if(period === '7'){
+    const cutoff = new Date(now.getTime() - 7*24*3600*1000);
+    filtered = state.sales.filter(s => {
+      if(new Date(s.date) < cutoff) return false;
+      if(paymentFilter !== 'all' && s.paymentMethod !== paymentFilter) return false;
+      return true;
+    });
+  }
+  else if(period === '30'){
+    const cutoff = new Date(now.getTime() - 30*24*3600*1000);
+    filtered = state.sales.filter(s => {
+      if(new Date(s.date) < cutoff) return false;
+      if(paymentFilter !== 'all' && s.paymentMethod !== paymentFilter) return false;
+      return true;
+    });
+  }
+  else if(period === 'month'){
+    const start = new Date(now.getFullYear(), 0, 1);
+    filtered = state.sales.filter(s => {
+      if(new Date(s.date) < start) return false;
+      if(paymentFilter !== 'all' && s.paymentMethod !== paymentFilter) return false;
+      return true;
+    });
+  }
+  else {
+    filtered = state.sales.filter(s => {
+      if(paymentFilter !== 'all' && s.paymentMethod !== paymentFilter) return false;
+      return true;
+    });
+  }
+
+  if(filtered.length === 0){
+    panelSalesList.innerHTML = '<div class="empty">Nenhuma venda para o período selecionado.</div>';
+  } else {
+    let html = '<table class="table"><thead><tr><th>Data</th><th>Itens</th><th>Qtd</th><th>Valor</th><th>Forma</th></tr></thead><tbody>';
+    for(const s of filtered.slice().reverse()){
+      const itemsHtml = (s.items || []).map(it => `${escapeHtml(it.name)} (${it.qty}x)`).join('<br>');
+      const qtySum = (s.items || []).reduce((a,b)=>a + (Number(b.qty)||0), 0);
+      html += `<tr><td class="small">${new Date(s.date).toLocaleString()}</td><td>${itemsHtml}</td><td>${qtySum}</td><td>${formatMoney(s.total)}</td><td>${escapeHtml(s.paymentMethod||'--')}</td></tr>`;
+    }
+    html += '</tbody></table>';
+    panelSalesList.innerHTML = html;
+  }
+}
+
+/* chart period controls */
+document.getElementById('chartPeriod').onchange = updateChart;
+document.getElementById('refreshChart').onclick = updateChart;
+document.getElementById('paymentFilter').onchange = updateChart;
+document.getElementById('exportSalesBtn').onclick = ()=> downloadJSON({ sales: state.sales }, 'gojuice-sales.json');
+
+/* keyboard ESC */
+document.addEventListener('keydown',(e)=>{ if(e.key==='Escape'){ if(modal.style.display==='flex') closeModal(); if(receiptModal.style.display==='flex') receiptModal.style.display='none'; }});
+
+/* initial UI */
+document.getElementById('btnDashboard').classList.add('active');
+dashboardView.style.display = 'block';
+salesPanel.style.display = 'none';
+
+/* helpers exposed for debug */
+window._gojuice = { state, saveState, loadState, render, updateChart };
+
+/* small helpers to keep UI synced when data changes */
+function updateChartAndRender(){
+  render();
+  updateChart();
+}
+
+/* ensure chart updates after important actions */
+function updateAfterChange(){ saveState(); render(); updateChart(); }
+
+/* init finished */
+
+/* Expose openSaleModal externally for buttons */
+window.openSaleModal = openSaleModal;
+
+/* Utility: render on load */
+render();
+updateChart();
+
+/* END */
+// === Toggle Mostrar/Esconder Produtos ===
+let productsVisible = true;
+const toggleBtn = document.getElementById('toggleProductsBtn');
+toggleBtn.addEventListener('click', () => {
+  productsVisible = !productsVisible;
+  document.getElementById('productsList').style.display = productsVisible ? 'block' : 'none';
+  toggleBtn.textContent = productsVisible ? '▼ Esconder' : '▲ Mostrar';
+});
+
+</script>
+</body>
+</html>
